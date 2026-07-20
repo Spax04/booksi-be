@@ -6,6 +6,7 @@ export const LoginController = (router: any) => {
   router.post('/login/reset', bodyParser(), reset);
   router.post('/login/set_password', bodyParser(), setPassword);
   router.post('/login/register', bodyParser(), register);
+  router.post('/login/confirm-email', bodyParser(), confirmEmail);
 };
 
 export const authenticate = async (ctx: any) => {
@@ -15,7 +16,7 @@ export const authenticate = async (ctx: any) => {
     ctx.status = 406;
   } else {
     try {
-      const { success, msg, status, data } = await new LoginService().authenticate(email, password, shopName);
+      const { success, msg, status, data } = await new LoginService().authenticate(email, password);
       if (success) {
         ctx.body = JSON.stringify({ success, msg, data });
         ctx.status = 200;
@@ -69,11 +70,28 @@ export const setPassword = async (ctx: any) => {
 };
 
 export const register = async (ctx: any) => {
-  const {inviteKey, password} = ctx.request.body;
+  const {email, password} = ctx.request.body;
   try {
-    const {success, msg, email} = await new LoginService().register(inviteKey, password);
+    const {success, msg} = await new LoginService().register(email, password);
     if (success) {
-      ctx.body = JSON.stringify({success, msg, email});
+      ctx.body = JSON.stringify({success, msg});
+      ctx.status = 200;
+    } else {
+      ctx.body = JSON.stringify({success, msg});
+      ctx.status = 500;
+    }
+  } catch (ex) {
+    ctx.body = JSON.stringify({ success: false, msg: 'server error' });
+    ctx.status = 500;
+  }
+};
+
+export const confirmEmail = async (ctx: any) => {
+  const {accessToken} = ctx.request.body;
+  try {
+    const {success, msg} = await new LoginService().confirmEmail(accessToken);
+    if (success) {
+      ctx.body = JSON.stringify({success, msg});
       ctx.status = 200;
     } else {
       ctx.body = JSON.stringify({success, msg});

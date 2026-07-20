@@ -1,4 +1,5 @@
 const forge = require('node-forge');
+import * as bcrypt from "bcryptjs";
 
 
 
@@ -51,5 +52,11 @@ export class EncryptionService {
     const buff = new Buffer(data, 'base64');
     const text = buff.toString('ascii');
     return text;
+  }
+
+  async hashPassword(password: string) {
+    const salt = await bcrypt.genSalt(Number(process.env.SALT_ROUNDS));
+    const hashedPassword = await bcrypt.hash(password, salt);
+    return hashedPassword;
   }
 }

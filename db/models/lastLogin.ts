@@ -1,16 +1,25 @@
-'use strict';
-module.exports = (sequelize: any, DataTypes: any) => {
-  const lastLogin = sequelize.define('lastLogin', {
-    shopName: {
-      type: DataTypes.STRING,
-      primaryKey: true
+import mongoose, { Schema, InferSchemaType, model } from 'mongoose'
+
+const lastLoginSchema = new Schema(
+  {
+    email: {
+      type: String,
+      required: true,
     },
-    email: DataTypes.STRING,
-    loginVia: DataTypes.STRING,
-    loginDate: DataTypes.DATE,
-  }, {timestamps: false, freezeTableName: true});
-  lastLogin.associate = function(models: any) {
-    // associations can be defined here
-  };
-  return lastLogin;
-};
+    loginDate: {
+      type: Date,
+      required: true
+    }
+  },
+  {
+    timestamps: true
+  }
+)
+
+type LastLogin = InferSchemaType<typeof lastLoginSchema>
+type LastLoginWithId = LastLogin & {
+  _id: mongoose.Types.ObjectId
+}
+const LastLoginModel = model('LastLogin', lastLoginSchema)
+
+export { LastLogin, LastLoginModel, lastLoginSchema, LastLoginWithId }

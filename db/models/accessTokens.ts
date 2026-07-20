@@ -1,16 +1,21 @@
-'use strict';
-module.exports = (sequelize: any, DataTypes: any) => {
-  const accessTokens = sequelize.define('accessTokens', {
-      shopName: {
-        type: DataTypes.STRING,
-        primaryKey: true
-      },
-      token: DataTypes.STRING,
-      code: DataTypes.STRING,
-      createdAt: DataTypes.DATE
-  }, {freezeTableName: true, timestamps: false});
-  accessTokens.associate = function(models: any) {
-    // associations can be defined here
-  };
-  return accessTokens;
-};
+import mongoose, { Schema, InferSchemaType, model } from 'mongoose'
+
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const accessTokensSchema = new Schema(
+  {
+    token: { type: String, required: true },
+    code: { type: String, required: true }
+  },
+  {
+    timestamps: true
+  }
+)
+
+type AccessTokens = InferSchemaType<typeof accessTokensSchema>
+type AccessTokensWithId = AccessTokens & {
+  _id: mongoose.Types.ObjectId
+}
+const AccessTokensModel = model('AccessTokens', accessTokensSchema)
+
+export { AccessTokens, AccessTokensModel, accessTokensSchema, AccessTokensWithId }
