@@ -14,8 +14,7 @@ const userSchema = new Schema(
     },
     password: { type: String, required: true },
     confirmed: { type: Boolean, default: false },
-    refresh_token: { type: String, required: false },
-    reset_token: { type: String, required: false },
+    lastLoginAt: { type: Date }
   },
   {
     timestamps: true

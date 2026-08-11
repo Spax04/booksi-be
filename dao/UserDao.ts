@@ -1,18 +1,6 @@
-import { clean } from '../common';
-const { Op } = require('@sequelize/core');
-import { toLower } from 'lodash';
-import {
-  defaultNewStaffUserData,
-  installation_defaultOwnerUserData
-} from '../common/defaults';
-import { IUserPhone } from '../Types/common';
 import { UserModel, UserWithId } from '../db/models/user';
 import mongoose from 'mongoose';
 import { EncryptionService } from '../services/EncryptionService';
-const moment = require('moment-timezone');
-
-const Models = require('../db/models/');
-
 
 export class UserDao {
 

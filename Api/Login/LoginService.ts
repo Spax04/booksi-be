@@ -1,10 +1,7 @@
 import { clean, createToken, decodeToken, hashString } from '../../common';
-const Models = require('../../db/models');
-const { Op } = require('@sequelize/core');
 import { toLower } from 'lodash';
 const moment = require('moment-timezone');
 import { UserDao } from '../../dao/UserDao';
-import { LastLoginDao } from '../../dao/LastLoginDao';
 const redisClient = require('../../db/redisClient');
 import { EncryptionService } from '../../services/EncryptionService';
 import { EmailService } from '../../services/EmailService';
@@ -49,7 +46,6 @@ export class LoginService {
           issuedAt: moment()
         }));
         await redisClient.saveUserToken(hashString(email), data.authToken);
-        await new LastLoginDao().upsertLastLoginByEmail( email, 'mobile');
         return ({success: true, data, msg: 'login OK' });
       } else {
         return ({success: false, status: 406, msg: 'Please check your credentials and try again.' });

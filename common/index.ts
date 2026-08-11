@@ -41,25 +41,6 @@ export const sanitizeCSVString = (csvStringToClean: string) => {
   return resultCSVString;
 };
 
-export const salaryMonthDifference = (startDate: any, endDate: any, timezone: string) => {
-  // try to parse range dates
-  const { success: parseDateRangeSuccess, getFromDate, getToDate } = getDateRangeMoment(startDate, endDate, timezone);
-  if (parseDateRangeSuccess) {
-    try {
-      const resReg = getToDate.diff(getFromDate, 'months', true);
-      // return toFixedFloat(resReg, 2); // no longer calculating salary with partial months
-      return Math.ceil(resReg); // only calc by full months
-    } catch (ex) {
-      console.log('ERROR! salaryMonthDifference - time formatting threw an exception', ex);
-      // tslint:disable-next-line:no-null-keyword
-      return 0.0;
-    }
-  } else {
-    console.log('ERROR! salaryMonthDifference - getDateRangeMoment - time formatting failed!');
-    return 0.0;
-  }
-};
-
 export const createToken = (payload: any): string => {
   return JWT.encode(payload, process.env.APP_SECRET);
 };
@@ -72,76 +53,6 @@ export const hashString = (toHash: string) => {
   const md = forge.md.sha512.create();
   md.update(toHash);
   return md.digest().toHex();
-};
-
-export const getDateRangeMomentOrCurrentMonth = (fromDate: string = 'defaultFromDate', toDate: string = 'defaultToDate', timezone: string) => {
-  const getFromDate = moment().tz(timezone).startOf('month');
-  const getToDate = moment().tz(timezone).endOf('month');
-  const dateRange = {
-    getFromDate,
-    getToDate,
-    isDefault: true
-  };
-  // try to parse range dates
-  try {
-    if (fromDate != 'defaultFromDate') {
-      const fd = moment(fromDate).tz(timezone);
-      if (!!fd && fd.isValid()) {
-        dateRange.getFromDate = fd;
-        dateRange.isDefault = false;
-      }
-    }
-    if (toDate != 'defaultToDate') {
-      const td = moment(toDate).tz(timezone);
-      if (!!td && td.isValid()) {
-        dateRange.getToDate = td;
-        dateRange.isDefault = false;
-      }
-    }
-  } catch (ex) {
-    console.log('ERROR! getDateRangeMomentOrCurrentMonth - time formatting threw an exception', ex);
-  }
-  return dateRange;
-};
-
-export const getDateRangeMomentForCurrentYear = (timezone: string) => {
-  const getFromDate = moment().tz(timezone).startOf('year');
-  const getToDate = moment().tz(timezone).endOf('year');
-  try {
-    return { getFromDate, getToDate };
-  } catch (ex) {
-    console.log('ERROR! getDateRangeMomentForCurrentYear - time formatting threw an exception', ex);
-  }
-};
-
-export const getDateRangeMoment = (fromDate: string, toDate: string, timezone: string) => {
-  try {
-    const getFromDate = moment(fromDate).tz(timezone);
-    const getToDate = moment(toDate).tz(timezone);
-    if (getFromDate == 'Invalid date'  || !getFromDate.isValid() || getToDate == 'Invalid date' || !getToDate.isValid()) {
-      return {success: false};
-    }
-    return { success: true, getFromDate, getToDate };
-  } catch (ex) {
-    console.log('ERROR! getDateRangeMoment - time formatting threw an exception', ex);
-    return {success: false};
-  }
-};
-
-export const explodeStandardNameComponents = (name: string) => {
-  let employeeFirstName = '';
-  let employeeLastName = '';
-  let employeeInitials = '';
-  const arr = name ? name.split(' ') : [];
-  if (arr.length > 1) {
-    employeeFirstName = arr[0];
-    employeeLastName = arr[1];
-    employeeInitials = arr[0].substring(0, 1) + arr[1].substring(0, 1);
-  } else if (arr.length === 1) {
-    employeeFirstName = arr[0];
-    employeeInitials = arr[0].substring(0, 1);
-  }
-  return ({firstName: employeeFirstName, lastName: employeeLastName, initials: employeeInitials});
 };
 
 export const toFixedString = (numberToFixed: any, afterDecimal: number = 3): string => {
@@ -184,13 +95,9 @@ module.exports = {
   clean,
   cleanArray,
   sanitizeCSVString,
-  salaryMonthDifference,
   createToken,
   decodeToken,
   hashString,
-  getDateRangeMoment,
-  getDateRangeMomentOrCurrentMonth,
-  explodeStandardNameComponents,
   safeParseInt,
   safeParseFloat,
   toFixedString,

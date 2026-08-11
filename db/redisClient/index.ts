@@ -46,7 +46,7 @@ class RedisClientSingleton {
     }
   }
 
-  async set(key: string, value: string, ttlSeconds: number = undefined) {
+  async set(key: string, value: string, ttlSeconds: number = 0) {
     try {
       // Connect to Redis
       if (!redisClient.isOpen) {

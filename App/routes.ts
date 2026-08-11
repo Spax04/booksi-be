@@ -14,7 +14,7 @@ publicRouter.get('/', async ctx => {
     headers: ctx.request.headers || 'undefined',
     redirectedTo: process.env.FRONTEND_BASE_DOMAIN || 'undefined'
   });
-  ctx.redirect(process.env.FRONTEND_BASE_DOMAIN);
+  ctx.redirect(process.env.FRONTEND_BASE_DOMAIN!);
 });
 // Basic health check
 publicRouter.get('/health', async ctx => {

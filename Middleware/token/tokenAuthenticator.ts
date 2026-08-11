@@ -1,4 +1,3 @@
-import { redirectToLogin } from '../shopifyInterceptor';
 import { hashString } from '../../common';
 const Models = require('../../db/models');
 const { Op } = require('@sequelize/core');
@@ -19,10 +18,6 @@ export const tokenAuthenticator = async (ctx: any, next: any) => {
         ctx.body = 'auth: forbidden - bad token';
         return;
       }
-      if (ctx.isAdminImpersonationToken) {
-        return await next();
-      }
-      ///// check redis for token, fallback to DB if redis is down, if no token / no user / redis token value is 'deAuth' / redis token mismatch (compromised by client) - go to login and clean caches if necessary
       const userUUID = hashString(email);
       const {success: redisGetSuccess, value: userToken} = await redisClient.get(userUUID);
       if (!redisGetSuccess) { // if redis failed - check in DB
@@ -40,18 +35,7 @@ export const tokenAuthenticator = async (ctx: any, next: any) => {
             ctx.body = 'auth: forbidden - bad token 1';
             return;
           }
-          // const authHeader = ctx.get('MMT'); // we save and compare the ENCODED token without decoding it to json
-          // const authJWT = authHeader.replace('Bearer', '').trim();
-          // if (userToken != authJWT) {
-          //   console.log('ERROR! REDIS TOKEN MATCH FAILED! TOKEN IS COMPROMISED!', {cache: {userUUID, userToken}, req: {authJWT, authHeader}});
-          //   await redisClient.delete(userUUID);
-          //   ctx.status = 401;
-          //   ctx.body = 'auth: forbidden - bad token 2';
-          //   return;
-          // } else {
-          //   console.log('tokenAuthenticator - REDIS TOKEN MATCH SUCCESS');
-          // }
-          // if value is OK
+         
           console.log('tokenAuthenticator - REDIS GET TOKEN OK RESULT OK');
           authenticated = true;
         } else { // get success but no token found in redis - redirect to login (the only place where we add a redis token, after successful password authentication
@@ -64,8 +48,9 @@ export const tokenAuthenticator = async (ctx: any, next: any) => {
       if (authenticated) {
         return await next();
       } else {
-        await redirectToLogin(ctx); // if token expired - go to login.
-        return;
+          ctx.status = 401;
+          ctx.body = 'auth: forbidden - bad token 4 - expired or not found';
+          return;
       }
     } catch (ex) { // exception for some reason - reject.
       console.log('ERROR! tokenAuthenticator - an exception was thrown during token authentication', { email, password, ex });

@@ -7,11 +7,11 @@ customEnv.env(process.env.NODE_ENV, 'env');
 
 const i18n = require('i18n');
 
-console.log('dddd', path.join(__dirname, '..', 'Api', 'Mailing', 'locales'));
+console.log('dddd', path.join(__dirname, '..', 'Api', 'locales'));
 
 i18n.configure({
   locales: ['en', 'es'],
-  directory: path.join(__dirname, '..', 'Api', 'Mailing', 'locales'),
+  directory: path.join(__dirname, '..', 'Api', 'locales'),
 });
 // azure app insights setup
 if (process.env.NODE_ENV == 'development' || process.env.NODE_ENV == 'production') {
@@ -40,13 +40,11 @@ import { publicRoutes, routes, adminRoutes } from './routes';
 
 import { preflightInterceptor } from '../Middleware/preFlightInterceptor';
 // import { posInterceptor } from '../Middleware/posInterceptor';
-import { shopifyInterceptor } from '../Middleware/shopifyInterceptor';
 import { addHeaders } from '../Middleware/addHeaders';
 import Koa from 'koa';
 import { tokenExtractor } from '../Middleware/token/tokenExtractor';
 import { tokenValidator } from '../Middleware/token/tokenValidator';
 import { tokenAuthenticator } from '../Middleware/token/tokenAuthenticator';
-import { tokenAdminAuthenticator } from '../Middleware/token/tokenAdminAuthenticator';
 import { bodyEncryptor } from '../Middleware/encryption/bodyEncryptor';
 import { bodyDecryptor } from '../Middleware/encryption/bodyDecryptor';
 
@@ -56,10 +54,9 @@ app.use(cors());
 app.use(bodyParser({jsonLimit: '50mb'}));
 //app.use(logCtx);
 app.use(responseTime({ hrtime: true }));
-app.keys = [process.env.APP_SECRET];
+app.keys = [process.env.APP_SECRET!];
 app.use(session(sessionConfig, app));
 app.use(preflightInterceptor);
-app.use(shopifyInterceptor);
 app.use(addHeaders);
 app.use(publicRoutes.routes());
 app.use(bodyDecryptor);
@@ -68,7 +65,6 @@ app.use(tokenValidator);
 app.use(tokenAuthenticator);
 app.use(bodyEncryptor);
 app.use(routes.routes());
-app.use(tokenAdminAuthenticator);
 app.use(adminRoutes.routes());
 app.use(helmet());
 app.use(i18n.init);
